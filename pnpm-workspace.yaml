@@ -1,0 +1,13 @@
+packages:
+  - .
+
+nodeLinker: hoisted
+autoInstallPeers: false
+
+# 本地开发构建：关闭发布年龄门槛（@deepseek-ai rc.6 系列较新）
+minimumReleaseAge: 0
+
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  rolldown: true

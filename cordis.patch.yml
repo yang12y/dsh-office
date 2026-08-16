@@ -1,0 +1,10 @@
+# dsh-knowledge bundle patch: inserts the dual-face plugin row into the
+# web profile roster. The node half (exports ".") runs in the host process
+# (file store + /api/dsh-knowledge routes + agent tools), and the
+# `dsh.client` declaration in package.json makes the browser half
+# (exports "./client", served at /plugins/dsh-knowledge/client.js) load in
+# the web GUI. Activate with:
+#   dsh plugin --profile <name> add file:D:/npm/dsh-data/vendor/dsh-knowledge-0.1.0.tgz
+- insert:
+    - id: knowledge
+      name: 'dsh-knowledge'
