@@ -228,12 +228,17 @@ export function makeRoutes(store: KbStore): WebRoute[] {
           const inline = INLINE.has(ext)
           const name = basename(path)
           const encoded = encodeURIComponent(name)
+          // Header values must stay ASCII: raw CJK in filename= throws
+          // ERR_INVALID_CHAR from node:http. filename* carries the real
+          // (percent-encoded) name; the ASCII fallback covers legacy clients.
+          const asciiFallback = name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '')
+          const disposition = inline
+            ? `inline; filename*=UTF-8''${encoded}`
+            : `attachment; filename*=UTF-8''${encoded}${asciiFallback === '' ? '' : `; filename="${asciiFallback}"`}`
           res.writeHead(200, {
             'content-type': type,
             'content-length': size,
-            'content-disposition': inline
-              ? `inline; filename*=UTF-8''${encoded}`
-              : `attachment; filename*=UTF-8''${encoded}; filename="${name.replace(/["\\]/g, '')}"`,
+            'content-disposition': disposition,
             'referrer-policy': 'no-referrer',
             'cache-control': 'no-cache',
           })
