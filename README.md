@@ -17,10 +17,6 @@
 | 🤖 Agent 工具 | `kb_list` 列出文件 · `kb_read` 读取内容 · `kb_write` 新建/更新（父目录自动创建） |
 | 🛡 安全 | 所有操作限定在知识库根目录内（路径含 `..` 被拒绝）；路由仅回环地址可访问 |
 
-## 📁 数据目录
-
-默认 `D:\npm\dsh-data\knowledge\`（Markdown 为主，可用子文件夹分类）。可在 cordis 配置中经 `rootDir` 修改。
-
 ## 🔧 从源码构建
 
 ```sh
