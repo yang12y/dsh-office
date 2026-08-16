@@ -1,7 +1,7 @@
 {
   "name": "dsh-knowledge",
   "description": "Personal knowledge base for the dsh web GUI: browse, create, and edit notes (markdown preview, PDF/images preview, binary upload), plus agent tools (kb_list / kb_read / kb_write) for co-editing with the user.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
@@ -70,6 +70,7 @@
     "@types/react": "~18.3.1",
     "@types/react-dom": "^18.3.5",
     "lightningcss": "1.32.0",
+    "mammoth": "^1.12.1",
     "marked": "^18.0.9",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

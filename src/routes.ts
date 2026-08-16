@@ -5,6 +5,7 @@
  */
 
 import { stat } from 'node:fs/promises'
+import mammoth from 'mammoth'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { basename } from 'node:path'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
@@ -187,6 +188,26 @@ export function makeRoutes(store: KbStore): WebRoute[] {
         try {
           await store.remove(path)
           writeJson(res, 200, { ok: true })
+        } catch (error) {
+          writeJson(res, 400, { error: errorMessage(error) })
+        }
+      },
+    },
+    {
+      kind: 'exact',
+      path: KB_API.preview,
+      handler: async (req, res) => {
+        if (!guard(req, res, 'GET')) return
+        const url = new URL(req.url ?? '/', 'http://localhost')
+        const path = queryParam(url, 'path') ?? ''
+        try {
+          if (extOf(path) !== '.docx') {
+            writeJson(res, 415, { error: 'preview supported for .docx only' })
+            return
+          }
+          const buffer = await store.readBuffer(path)
+          const result = await mammoth.convertToHtml({ buffer })
+          writeJson(res, 200, { path, html: result.value })
         } catch (error) {
           writeJson(res, 400, { error: errorMessage(error) })
         }

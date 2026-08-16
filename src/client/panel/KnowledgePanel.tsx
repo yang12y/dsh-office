@@ -47,6 +47,38 @@ function MarkdownPreview({ content, onError }: { content: string; onError?: (mes
   return <div ref={ref} className={css.markdown} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
+
+/** Extracted Word body preview (served as HTML by the host). */
+function DocxPreview({ path, api, onError }: { path: string; api: KbApi; onError?: (message: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [html, setHtml] = useState('')
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    void (async () => {
+      try {
+        const value = await api.preview(path)
+        if (!cancelled) setHtml(value)
+      } catch (error) {
+        if (!cancelled) onError?.(errorMessage(error))
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [path]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (loading) return <div className={css.binaryHint}>{tt('preview.loading')}</div>
+  return (
+    <div className={css.docxPreview}>
+      <p className={css.docxNote}>{tt('preview.extracted')}</p>
+      <div ref={ref} className={css.markdown} dangerouslySetInnerHTML={{ __html: html }} />
+    </div>
+  )
+}
+
 /** The panel component. */
 export function KnowledgePanel({ api }: KnowledgePanelProps) {
   const [dir, setDir] = useState('')
@@ -222,7 +254,10 @@ export function KnowledgePanel({ api }: KnowledgePanelProps) {
         <div className={css.previewScroll}>
           {view.mode === 'pdf' && <iframe className={css.pdfFrame} src={view.url} title={view.name} />}
           {view.mode === 'image' && <img className={css.imagePreview} src={view.url} alt={view.name} />}
-          {view.mode === 'binary' && (
+          {view.mode === 'binary' && extOf(view.name) === '.docx' && (
+            <DocxPreview path={view.path} api={api} onError={setError} />
+          )}
+          {view.mode === 'binary' && extOf(view.name) !== '.docx' && (
             <div className={css.binaryHint}>
               <p>{tt('preview.binaryHint')}</p>
             </div>

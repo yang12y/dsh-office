@@ -11,7 +11,7 @@
 | 📄 Markdown 笔记 | 浏览 / 新建 / 编辑 / 重命名 / 删除，支持子文件夹分类 |
 | 🖥 渲染预览 | .md 笔记一键切换「预览」，渲染标题/列表/表格/代码块 |
 | 📕 PDF | 浏览器原生内嵌预览（raw 路由伺服） |
-| 📘 Word / 其他二进制 | 上传、下载打开；AI 侧用 docx_read / pdf_read 提取内容 |
+| 📘 Word / 其他二进制 | 面板正文预览（mammoth 提取）+ 上传、下载打开；AI 侧用 docx_read / pdf_read 提取内容 |
 | 🖼 图片 | 内嵌预览（png/jpg/gif/webp/svg） |
 | ⬆️ 本地上传 | 面板一键上传任意文件到知识库 |
 | 🤖 Agent 工具 | `kb_list` 列出文件 · `kb_read` 读取内容 · `kb_write` 新建/更新（父目录自动创建） |

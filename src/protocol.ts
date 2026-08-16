@@ -26,4 +26,5 @@ export const KB_API = {
   delete: '/api/dsh-knowledge/delete',
   raw: '/api/dsh-knowledge/raw',
   upload: '/api/dsh-knowledge/upload',
+  preview: '/api/dsh-knowledge/preview',
 } as const

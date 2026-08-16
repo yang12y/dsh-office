@@ -34,6 +34,8 @@ export const zh = {
   'file.download': '下载',
   'preview.back': '返回',
   'preview.binaryHint': '此格式不支持内嵌预览，可下载后用本机应用打开；我也可以用 docx_read / pdf_read / xlsx_read 读取内容。',
+  'preview.extracted': '已提取 Word 正文预览（复杂排版请下载后用 Word 查看）',
+  'preview.loading': '正在提取 Word 正文…',
 } as const
 
 export const en: Record<keyof typeof zh, string> = {
@@ -68,6 +70,8 @@ export const en: Record<keyof typeof zh, string> = {
   'file.download': 'Download',
   'preview.back': 'Back',
   'preview.binaryHint': 'This format cannot be previewed inline. Download and open it with a local app — or ask me to read it with docx_read / pdf_read / xlsx_read.',
+  'preview.extracted': 'Extracted Word body preview (open in Word for full fidelity)',
+  'preview.loading': 'Extracting Word body…',
 }
 
 export type KbKey = keyof typeof zh

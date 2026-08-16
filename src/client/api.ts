@@ -77,6 +77,13 @@ export class KbApi {
     await readJson<{ ok: boolean }>(response)
   }
 
+  /** Extract a .docx to preview HTML. */
+  async preview(path: string): Promise<string> {
+    const response = await fetch(KB_API.preview + query({ path }))
+    const body = await readJson<{ html: string }>(response)
+    return body.html
+  }
+
   /** Raw (inline/attachment) URL for one file. */
   rawUrl(path: string): string {
     return KB_API.raw + query({ path })
