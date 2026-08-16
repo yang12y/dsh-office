@@ -1,7 +1,7 @@
 {
   "name": "dsh-knowledge",
   "description": "Personal knowledge base for the dsh web GUI: browse, create, and edit notes (markdown preview, PDF/images preview, binary upload), plus agent tools (kb_list / kb_read / kb_write) for co-editing with the user.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "engines": {
     "node": "^22.19.0 || >=24.0.0"

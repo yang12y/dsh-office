@@ -61,7 +61,7 @@ export class KbStore {
         path: child,
         isDir: entry.isDirectory(),
         size: entry.isDirectory() ? 0 : s.size,
-        mtime: s.mtimeMs,
+        mtime: Math.round(s.mtimeMs),
       })
     }
     out.sort((a, b) => (a.isDir === b.isDir ? a.name.localeCompare(b.name) : a.isDir ? -1 : 1))
