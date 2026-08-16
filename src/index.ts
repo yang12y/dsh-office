@@ -6,7 +6,9 @@
  * the user. The browser half (./client) renders the sidebar entry and panel.
  */
 
+import { join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
+import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import z from '@deepseek-ai/schemastery'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-system-prompt'
@@ -21,8 +23,10 @@ export const name = 'knowledge'
 /** Services required before the knowledge surfaces can mount. */
 export const inject = ['webServer', 'tools', 'systemPrompt']
 
-/** Default knowledge root. */
-export const DEFAULT_ROOT_DIR = 'D:\\npm\\dsh-data\\knowledge'
+/** Default knowledge root: <dsh home>/knowledge (portable across machines). */
+export function defaultRootDir(): string {
+  return join(resolveDshHome(), 'knowledge')
+}
 
 /** Plugin config. */
 export interface Config {
@@ -35,7 +39,7 @@ export interface Config {
 }
 
 export const Config: z<Config> = z.object({
-  rootDir: z.string().default(DEFAULT_ROOT_DIR),
+  rootDir: z.string().required(false),
   announceToAgent: z.boolean().default(true),
   enabled: z.boolean().default(true),
 })
@@ -44,7 +48,9 @@ export const Config: z<Config> = z.object({
 const SECTION_ORDER = 150
 
 /** Model-facing announcement: plugin presence, capabilities, and limits. */
-export const KNOWLEDGE_GUIDANCE = '本机已安装 dsh-knowledge 插件（个人知识库）：左侧栏「知识库」入口；数据目录 D:\\npm\\dsh-data\\knowledge（Markdown 为主，可用子文件夹分类）。能力：kb_list 列出文件、kb_read 读取文件内容、kb_write 新建/更新文件（父目录自动创建、内容整文件提交）；GUI 面板可浏览/新建/编辑/重命名/删除。协作约定：用户提到「知识库 / 笔记 / 学习资料 / 把XX记下来 / 复习」时即指本插件；知识库是用户与你共同维护的文件集合，编辑前先用 kb_read 读取当前内容，更新时保留用户的原有结构与措辞。限制：所有操作限定在知识库根目录内（路径含 .. 会被拒绝）。'
+export function knowledgeGuidance(rootDir: string): string {
+  return `本机已安装 dsh-knowledge 插件（个人知识库）：左侧栏「知识库」入口；数据目录 ${rootDir}（Markdown 为主，可用子文件夹分类）。能力：kb_list 列出文件、kb_read 读取文件内容、kb_write 新建/更新文件（父目录自动创建、内容整文件提交）；GUI 面板可浏览/新建/编辑/重命名/删除。协作约定：用户提到「知识库 / 笔记 / 学习资料 / 把XX记下来 / 复习」时即指本插件；知识库是用户与你共同维护的文件集合，编辑前先用 kb_read 读取当前内容，更新时保留用户的原有结构与措辞。限制：所有操作限定在知识库根目录内（路径含 .. 会被拒绝）。`
+}
 
 /**
  * Mount the knowledge routes, tools, and announcement.
@@ -52,7 +58,7 @@ export const KNOWLEDGE_GUIDANCE = '本机已安装 dsh-knowledge 插件（个人
  * @param config - resolved plugin config.
  */
 export function apply(ctx: Context, config?: Config): void {
-  const rootDir = config?.rootDir ?? DEFAULT_ROOT_DIR
+  const rootDir = (config?.rootDir ?? '').trim() || defaultRootDir()
   const store = new KbStore(rootDir)
   void store.ensureRoot().catch(() => { /* first-use laziness: routes surface errors per request */ })
 
@@ -77,7 +83,7 @@ export function apply(ctx: Context, config?: Config): void {
       disposeSection = ctx.systemPrompt.section({
         name: 'plugin:dsh-knowledge',
         order: SECTION_ORDER,
-        text: KNOWLEDGE_GUIDANCE,
+        text: knowledgeGuidance(rootDir),
       })
     }
     disposeRoutes = ctx.effect(

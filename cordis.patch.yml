@@ -4,7 +4,7 @@
 # `dsh.client` declaration in package.json makes the browser half
 # (exports "./client", served at /plugins/dsh-knowledge/client.js) load in
 # the web GUI. Activate with:
-#   dsh plugin --profile <name> add file:D:/npm/dsh-data/vendor/dsh-knowledge-0.1.0.tgz
+#   dsh plugin --profile <name> add file:./dsh-knowledge-<version>.tgz
 - insert:
     - id: knowledge
       name: 'dsh-knowledge'

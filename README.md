@@ -9,7 +9,7 @@
 | 能力 | 说明 |
 | --- | --- |
 | 📄 Markdown 笔记 | 浏览 / 新建 / 编辑 / 重命名 / 删除，支持子文件夹分类 |
-| 🧜 Mermaid 图表 | .md 预览模式下 ```mermaid 代码块自动渲染成图表（流程图/时序图/甘特图等） |
+| 🖥 渲染预览 | .md 笔记一键切换「预览」，渲染标题/列表/表格/代码块 |
 | 📕 PDF | 浏览器原生内嵌预览（raw 路由伺服） |
 | 📘 Word / 其他二进制 | 上传、下载打开；AI 侧用 docx_read / pdf_read 提取内容 |
 | 🖼 图片 | 内嵌预览（png/jpg/gif/webp/svg） |
@@ -19,31 +19,43 @@
 
 ## 📁 数据目录
 
-默认 `D:\npm\dsh-data\knowledge\`（Markdown 为主，可用子文件夹分类）。可在 cordis 配置中经 `rootDir` 修改。
+默认 `<DSH_HOME>/knowledge`（`DSH_HOME` 未设置时为 `~/.dsh/knowledge`）。可通过 cordis 配置改为任意目录：
+
+```yaml
+# profile 的 cordis.patch.yml
+- insert:
+    - id: knowledge
+      name: 'dsh-knowledge'
+      config:
+        rootDir: 'C:/Users/me/我的知识库'
+```
 
 ## 🔧 从源码构建
 
 ```sh
 pnpm install
 pnpm build      # tsc + tsdown → lib/index.js（服务端）+ lib/client.js（浏览器端）
-pnpm pack       # dsh-knowledge-0.1.1.tgz
+pnpm pack       # 产出 dsh-knowledge-<版本>.tgz
 ```
 
 ## 📦 安装
 
 ```sh
-dsh plugin --profile web add file:D:/path/to/dsh-knowledge-0.1.1.tgz
+# tarball 路径换成你本地的实际位置（相对路径即可）
+dsh plugin --profile web add file:./dsh-knowledge-0.1.2.tgz
 ```
 
 重启桌面端（DeepSeek Harness Desktop）后生效：
 - 左侧栏出现「知识库」入口
 - Agent 会话获得 kb_list / kb_read / kb_write 工具，并自动注入协作约定（系统提示通告）
 
+> 依赖：dsh ≥ 0.1.0-rc.5；插件为双面 cordis 插件，浏览器端经 `dsh.client` 声明由 web 壳自动加载（`/plugins/dsh-knowledge/client.js`）。
+
 ## 🗺 架构
 
 - **服务端（src/）**：KbStore 文件存储（路径越界防护）+ `/api/dsh-knowledge/*` 路由（list/read/write/rename/delete/raw/upload）+ Agent 工具 + 系统提示通告
-- **客户端（src/client/）**：侧边栏入口（DOM 注入 + 自愈）+ 中心列面板（React），marked 渲染 markdown、mermaid 渲染图表
-- 双面插件：`dsh.client` 声明使浏览器端经 `/plugins/dsh-knowledge/client.js` 自动加载
+- **客户端（src/client/）**：侧边栏入口（DOM 注入 + 自愈）+ 中心列面板（React），marked 渲染 markdown 预览
+- 默认数据目录解析使用 `@deepseek-ai/dsh-home-paths`（跨机器可移植）
 
 ## 📄 License
 
